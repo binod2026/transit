@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register | Recruitly Group</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container">
+    <a href="index.html" class="logo">
+      <span class="logo-icon"><i class="fas fa-briefcase"></i></span>
+      <div class="logo-text">
+        <span class="logo-main">Recruitly</span>
+        <span class="logo-sub">GROUP</span>
+      </div>
+    </a>
+    <div class="nav-actions" style="margin-left:auto;">
+      <span style="font-size:0.9rem;color:var(--text-light);">Already have an account?</span>
+      <a href="login.html" class="btn btn-ghost">Sign In</a>
+    </div>
+  </div>
+</nav>
+
+<div class="auth-page">
+  <div class="auth-card" style="max-width:560px;">
+    <div style="text-align:center;margin-bottom:32px;">
+      <h2>Create Your Account</h2>
+      <p class="auth-sub">Join thousands of Nepali professionals finding overseas opportunities</p>
+    </div>
+
+    <div id="regAlert" class="alert" style="display:none;margin-bottom:20px;"></div>
+
+    <form class="auth-form" id="registerForm">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" name="full_name" required placeholder="Your full name" />
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" name="phone" placeholder="+977-XXXXXXXXXX" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email Address *</label>
+        <input type="email" name="email" required placeholder="your@email.com" />
+      </div>
+      <div class="form-group">
+        <label>I am registering as *</label>
+        <select name="role">
+          <option value="candidate">Job Seeker / Candidate</option>
+          <option value="employer">Employer / Company</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Password *</label>
+          <div style="position:relative;">
+            <input type="password" name="password" id="regPassword" required placeholder="Min. 8 characters" style="padding-right:48px;" />
+            <button type="button" onclick="togglePassword('regPassword','toggleRegEye')" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-light);">
+              <i class="fas fa-eye" id="toggleRegEye"></i>
+            </button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Confirm Password *</label>
+          <input type="password" id="confirmPassword" required placeholder="Re-enter password" />
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:flex-start;gap:10px;font-size:0.85rem;color:var(--text-light);">
+        <input type="checkbox" id="agreeTerms" required style="margin-top:3px;flex-shrink:0;" />
+        <label for="agreeTerms">I agree to the <a href="#" style="color:var(--primary);font-weight:600;">Terms of Service</a> and <a href="#" style="color:var(--primary);font-weight:600;">Privacy Policy</a></label>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full" id="registerBtn">
+        Create Account <i class="fas fa-user-plus"></i>
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Already have an account? <a href="login.html">Sign in</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '/api';
+
+function togglePassword(inputId, iconId) {
+  const input = document.getElementById(inputId);
+  const icon = document.getElementById(iconId);
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.classList.replace('fa-eye', 'fa-eye-slash');
+  } else {
+    input.type = 'password';
+    icon.classList.replace('fa-eye-slash', 'fa-eye');
+  }
+}
+
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('registerBtn');
+  const alertEl = document.getElementById('regAlert');
+  const formData = Object.fromEntries(new FormData(e.target).entries());
+
+  // Validate passwords
+  if (formData.password !== document.getElementById('confirmPassword').value) {
+    alertEl.style.display = 'block';
+    alertEl.className = 'alert alert-error';
+    alertEl.textContent = 'Passwords do not match.';
+    return;
+  }
+  if (formData.password.length < 8) {
+    alertEl.style.display = 'block';
+    alertEl.className = 'alert alert-error';
+    alertEl.textContent = 'Password must be at least 8 characters.';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating account...';
+
+  try {
+    const res = await fetch(`${API}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(formData),
+    });
+    const json = await res.json();
+
+    alertEl.style.display = 'block';
+    if (json.success) {
+      localStorage.setItem('rg_token', json.token);
+      localStorage.setItem('rg_user', JSON.stringify(json.user));
+      alertEl.className = 'alert alert-success';
+      alertEl.textContent = json.message;
+      setTimeout(() => { window.location.href = 'dashboard.html'; }, 1500);
+    } else {
+      alertEl.className = 'alert alert-error';
+      alertEl.textContent = json.message || 'Registration failed.';
+      btn.disabled = false;
+      btn.innerHTML = 'Create Account <i class="fas fa-user-plus"></i>';
+    }
+  } catch {
+    alertEl.style.display = 'block';
+    alertEl.className = 'alert alert-error';
+    alertEl.textContent = 'Network error. Please try again.';
+    btn.disabled = false;
+    btn.innerHTML = 'Create Account <i class="fas fa-user-plus"></i>';
+  }
+});
+</script>
+</body>
+</html>

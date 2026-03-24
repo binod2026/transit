@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Browse Jobs | Recruitly Group</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .jobs-page { padding-top: 72px; }
+    .jobs-hero {
+      background: linear-gradient(135deg, var(--primary) 0%, #1a3c8e 100%);
+      padding: 80px 0 60px; text-align: center; color: var(--white);
+    }
+    .jobs-hero h1 { font-family: 'Playfair Display', serif; font-size: 2.8rem; font-weight: 900; margin-bottom: 12px; }
+    .jobs-hero p { opacity: 0.85; font-size: 1.05rem; margin-bottom: 36px; }
+    .jobs-search-bar {
+      display: flex; gap: 12px; max-width: 700px; margin: 0 auto;
+      background: var(--white); border-radius: 12px; padding: 8px; box-shadow: var(--shadow-lg);
+    }
+    .jobs-search-bar input { flex: 1; border: none; padding: 10px 16px; font-size: 0.95rem; font-family: 'DM Sans',sans-serif; outline: none; background: transparent; }
+    .jobs-body { padding: 60px 0; }
+    .jobs-layout { display: grid; grid-template-columns: 260px 1fr; gap: 32px; align-items: start; }
+    .filters-panel { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; position: sticky; top: 90px; }
+    .filter-group { margin-bottom: 24px; }
+    .filter-group:last-child { margin-bottom: 0; }
+    .filter-group h4 { font-size: 0.85rem; font-weight: 700; color: var(--dark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+    .filter-option { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; cursor: pointer; font-size: 0.9rem; color: var(--text); }
+    .filter-option input { accent-color: var(--primary); }
+    .jobs-results-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .jobs-results-header span { font-size: 0.9rem; color: var(--text-light); }
+    .jobs-sort select { padding: 8px 14px; border: 1px solid var(--border); border-radius: 6px; font-family: 'DM Sans',sans-serif; font-size: 0.88rem; outline: none; }
+    .pagination { display: flex; gap: 8px; justify-content: center; margin-top: 40px; flex-wrap: wrap; }
+    .pagination button {
+      width: 40px; height: 40px; border-radius: 8px; border: 1.5px solid var(--border);
+      background: var(--white); cursor: pointer; font-family: 'DM Sans',sans-serif;
+      font-weight: 600; font-size: 0.9rem; transition: all 0.2s; color: var(--text);
+    }
+    .pagination button:hover, .pagination button.active { background: var(--primary); color: var(--white); border-color: var(--primary); }
+    .pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
+    @media (max-width: 900px) { .jobs-layout { grid-template-columns: 1fr; } .filters-panel { position: static; } }
+  </style>
+</head>
+<body>
+
+<div class="jobs-page">
+
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="logo">
+        <span class="logo-icon"><i class="fas fa-briefcase"></i></span>
+        <div class="logo-text">
+          <span class="logo-main">Recruitly</span>
+          <span class="logo-sub">GROUP</span>
+        </div>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="jobs.html">Jobs</a></li>
+        <li><a href="index.html#services">Services</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-ghost">Login</a>
+        <a href="register.html" class="btn btn-primary">Register</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="jobs-hero">
+    <div class="container">
+      <h1>Find Your Dream Job Abroad</h1>
+      <p>Explore hundreds of verified overseas job opportunities from top global employers.</p>
+      <div class="jobs-search-bar">
+        <i class="fas fa-search" style="color:var(--text-light);padding:12px 0 12px 16px;"></i>
+        <input type="text" id="mainSearch" placeholder="Search by job title, company or location..." />
+        <button class="btn btn-primary" onclick="applyFilters()">Search Jobs</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="jobs-body">
+    <div class="container">
+      <div class="jobs-layout">
+
+        <!-- FILTERS -->
+        <aside class="filters-panel">
+          <h3 style="font-size:1rem;font-weight:700;margin-bottom:24px;color:var(--dark);">Filter Jobs</h3>
+
+          <div class="filter-group">
+            <h4>Category</h4>
+            <div id="categoryFilters">
+              <div class="filter-option"><input type="radio" name="category" value="" checked /> All Categories</div>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <h4>Job Type</h4>
+            <label class="filter-option"><input type="radio" name="jobType" value="" checked /> All Types</label>
+            <label class="filter-option"><input type="radio" name="jobType" value="full-time" /> Full Time</label>
+            <label class="filter-option"><input type="radio" name="jobType" value="part-time" /> Part Time</label>
+            <label class="filter-option"><input type="radio" name="jobType" value="contract" /> Contract</label>
+            <label class="filter-option"><input type="radio" name="jobType" value="temporary" /> Temporary</label>
+          </div>
+
+          <div class="filter-group">
+            <h4>Country</h4>
+            <select id="countryFilter" style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.9rem;outline:none;">
+              <option value="">All Countries</option>
+              <option value="Qatar">Qatar</option>
+              <option value="Saudi Arabia">Saudi Arabia</option>
+              <option value="UAE">UAE</option>
+              <option value="Kuwait">Kuwait</option>
+              <option value="Oman">Oman</option>
+              <option value="Malaysia">Malaysia</option>
+              <option value="Japan">Japan</option>
+              <option value="South Korea">South Korea</option>
+            </select>
+          </div>
+
+          <button class="btn btn-primary btn-full" onclick="applyFilters()" style="margin-top:8px;">
+            Apply Filters
+          </button>
+          <button class="btn btn-ghost btn-full" onclick="clearFilters()" style="margin-top:8px;">
+            Clear Filters
+          </button>
+        </aside>
+
+        <!-- JOBS LIST -->
+        <div>
+          <div class="jobs-results-header">
+            <span id="resultsCount">Loading jobs...</span>
+            <div class="jobs-sort">
+              <select id="sortFilter" onchange="applyFilters()">
+                <option value="">Sort: Latest</option>
+                <option value="featured">Featured First</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="jobs-grid" id="jobsGrid" style="grid-template-columns:1fr;">
+            <div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> Loading jobs...</div>
+          </div>
+
+          <div class="pagination" id="pagination"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const API = '/api';
+let currentPage = 1;
+const limit = 10;
+
+async function loadCategories() {
+  try {
+    const res = await fetch(`${API}/jobs/categories`);
+    const data = await res.json();
+    if (data.success) {
+      const container = document.getElementById('categoryFilters');
+      data.data.forEach(cat => {
+        const label = document.createElement('label');
+        label.className = 'filter-option';
+        label.innerHTML = `<input type="radio" name="category" value="${cat.slug}" /> ${cat.name} <span style="color:var(--text-light);font-size:0.8rem;">(${cat.job_count})</span>`;
+        container.appendChild(label);
+      });
+    }
+  } catch {}
+}
+
+async function loadJobs(page = 1) {
+  const grid = document.getElementById('jobsGrid');
+  grid.innerHTML = '<div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> Loading...</div>';
+
+  const params = new URLSearchParams({ page, limit });
+  const search = document.getElementById('mainSearch').value;
+  const category = document.querySelector('input[name="category"]:checked')?.value;
+  const type = document.querySelector('input[name="jobType"]:checked')?.value;
+  const country = document.getElementById('countryFilter').value;
+  const featured = document.getElementById('sortFilter').value === 'featured' ? 'true' : '';
+
+  if (search) params.set('search', search);
+  if (category) params.set('category', category);
+  if (type) params.set('type', type);
+  if (country) params.set('location', country);
+  if (featured) params.set('featured', featured);
+
+  try {
+    const res = await fetch(`${API}/jobs?${params}`);
+    const data = await res.json();
+
+    if (data.success) {
+      const { data: jobs, pagination } = data;
+      document.getElementById('resultsCount').textContent = `${pagination.total} jobs found`;
+
+      if (jobs.length) {
+        grid.innerHTML = jobs.map(job => renderJobCard(job)).join('');
+        renderPagination(pagination);
+      } else {
+        grid.innerHTML = '<div class="empty-state" style="text-align:center;padding:60px;color:var(--text-light);"><i class="fas fa-search" style="font-size:2rem;opacity:0.3;display:block;margin-bottom:12px;"></i><p>No jobs found matching your criteria.</p></div>';
+        document.getElementById('pagination').innerHTML = '';
+      }
+    }
+  } catch {
+    grid.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-light);">Failed to load jobs. Please try again.</div>';
+  }
+}
+
+function renderJobCard(job) {
+  const deadline = job.deadline ? new Date(job.deadline).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Open';
+  const salary = job.salary_min
+    ? `${job.salary_currency || 'NPR'} ${Number(job.salary_min).toLocaleString()}${job.salary_max ? ' – ' + Number(job.salary_max).toLocaleString() : '+'}`
+    : 'Negotiable';
+  const icons = { 'Engineering': 'fas fa-cogs', 'Healthcare': 'fas fa-heartbeat', 'Hospitality': 'fas fa-concierge-bell', 'Construction': 'fas fa-hard-hat', 'IT & Technology': 'fas fa-laptop-code', 'Finance': 'fas fa-chart-line', 'Security': 'fas fa-shield-alt' };
+  const icon = icons[job.category_name] || 'fas fa-briefcase';
+  return `
+    <div class="job-card" style="display:flex;flex-direction:row;gap:20px;align-items:center;">
+      <div class="job-cat-icon" style="flex-shrink:0;"><i class="${icon}"></i></div>
+      <div style="flex:1;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h3 style="margin-bottom:6px;">${job.title}</h3>
+            <div class="job-meta" style="margin-bottom:0;">
+              <span><i class="fas fa-map-marker-alt"></i> ${job.location || job.country || 'Abroad'}</span>
+              ${job.category_name ? `<span><i class="fas fa-tag"></i> ${job.category_name}</span>` : ''}
+              <span><i class="fas fa-users"></i> ${job.vacancies || 1} Opening${job.vacancies > 1 ? 's' : ''}</span>
+              <span><i class="fas fa-calendar"></i> Deadline: ${deadline}</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0;">
+            <div style="display:flex;gap:8px;">
+              ${job.is_featured ? '<span class="badge badge-featured">Featured</span>' : ''}
+              <span class="badge badge-type">${job.job_type || 'Full Time'}</span>
+            </div>
+            <div class="job-salary" style="margin:0;font-size:0.88rem;">${salary}</div>
+          </div>
+        </div>
+      </div>
+      <a href="job-detail.html?slug=${job.slug}" class="btn btn-primary" style="flex-shrink:0;padding:10px 22px;font-size:0.88rem;">Apply</a>
+    </div>
+  `;
+}
+
+function renderPagination(pagination) {
+  const container = document.getElementById('pagination');
+  if (pagination.pages <= 1) { container.innerHTML = ''; return; }
+  let html = `<button onclick="goPage(${pagination.page - 1})" ${pagination.page <= 1 ? 'disabled' : ''}><i class="fas fa-chevron-left"></i></button>`;
+  for (let i = 1; i <= pagination.pages; i++) {
+    html += `<button class="${i === pagination.page ? 'active' : ''}" onclick="goPage(${i})">${i}</button>`;
+  }
+  html += `<button onclick="goPage(${pagination.page + 1})" ${pagination.page >= pagination.pages ? 'disabled' : ''}><i class="fas fa-chevron-right"></i></button>`;
+  container.innerHTML = html;
+}
+
+function goPage(page) {
+  currentPage = page;
+  loadJobs(page);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function applyFilters() { currentPage = 1; loadJobs(1); }
+function clearFilters() {
+  document.getElementById('mainSearch').value = '';
+  document.querySelector('input[name="category"][value=""]').checked = true;
+  document.querySelector('input[name="jobType"][value=""]').checked = true;
+  document.getElementById('countryFilter').value = '';
+  document.getElementById('sortFilter').value = '';
+  loadJobs(1);
+}
+
+document.getElementById('mainSearch').addEventListener('keydown', (e) => { if (e.key === 'Enter') applyFilters(); });
+
+loadCategories();
+loadJobs();
+</script>
+</body>
+</html>

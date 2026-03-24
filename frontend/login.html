@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | Recruitly Group</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="container">
+    <a href="index.html" class="logo">
+      <span class="logo-icon"><i class="fas fa-briefcase"></i></span>
+      <div class="logo-text">
+        <span class="logo-main">Recruitly</span>
+        <span class="logo-sub">GROUP</span>
+      </div>
+    </a>
+    <div class="nav-actions" style="margin-left:auto;">
+      <span style="font-size:0.9rem;color:var(--text-light);">Don't have an account?</span>
+      <a href="register.html" class="btn btn-primary">Register</a>
+    </div>
+  </div>
+</nav>
+
+<div class="auth-page">
+  <div class="auth-card">
+    <div style="text-align:center;margin-bottom:32px;">
+      <a href="index.html" class="logo" style="display:inline-flex;justify-content:center;margin-bottom:20px;">
+        <span class="logo-icon"><i class="fas fa-briefcase"></i></span>
+        <div class="logo-text">
+          <span class="logo-main">Recruitly</span>
+          <span class="logo-sub">GROUP</span>
+        </div>
+      </a>
+      <h2>Welcome Back</h2>
+      <p class="auth-sub">Sign in to access your account</p>
+    </div>
+
+    <div id="loginAlert" class="alert" style="display:none;margin-bottom:20px;"></div>
+
+    <form class="auth-form" id="loginForm">
+      <div class="form-group">
+        <label>Email Address *</label>
+        <input type="email" name="email" required placeholder="your@email.com" autocomplete="email" />
+      </div>
+      <div class="form-group">
+        <label>Password *</label>
+        <div style="position:relative;">
+          <input type="password" name="password" id="loginPassword" required placeholder="Enter your password" autocomplete="current-password" style="padding-right:48px;" />
+          <button type="button" onclick="togglePassword('loginPassword','toggleLoginEye')" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-light);">
+            <i class="fas fa-eye" id="toggleLoginEye"></i>
+          </button>
+        </div>
+      </div>
+      <div style="text-align:right;margin-top:-10px;">
+        <a href="forgot-password.html" style="font-size:0.85rem;color:var(--primary);font-weight:600;">Forgot password?</a>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" id="loginBtn">
+        Sign In <i class="fas fa-arrow-right"></i>
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Don't have an account? <a href="register.html">Create one free</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '/api';
+
+function togglePassword(inputId, iconId) {
+  const input = document.getElementById(inputId);
+  const icon = document.getElementById(iconId);
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.classList.replace('fa-eye', 'fa-eye-slash');
+  } else {
+    input.type = 'password';
+    icon.classList.replace('fa-eye-slash', 'fa-eye');
+  }
+}
+
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('loginBtn');
+  const alert = document.getElementById('loginAlert');
+  const data = Object.fromEntries(new FormData(e.target).entries());
+
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
+
+  try {
+    const res = await fetch(`${API}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    const json = await res.json();
+
+    if (json.success) {
+      localStorage.setItem('rg_token', json.token);
+      localStorage.setItem('rg_user', JSON.stringify(json.user));
+      alert.style.display = 'block';
+      alert.className = 'alert alert-success';
+      alert.textContent = 'Login successful! Redirecting...';
+      setTimeout(() => {
+        window.location.href = json.user.role === 'admin' ? 'admin/dashboard.html' : 'dashboard.html';
+      }, 1000);
+    } else {
+      alert.style.display = 'block';
+      alert.className = 'alert alert-error';
+      alert.textContent = json.message || 'Login failed.';
+      btn.disabled = false;
+      btn.innerHTML = 'Sign In <i class="fas fa-arrow-right"></i>';
+    }
+  } catch {
+    alert.style.display = 'block';
+    alert.className = 'alert alert-error';
+    alert.textContent = 'Network error. Please try again.';
+    btn.disabled = false;
+    btn.innerHTML = 'Sign In <i class="fas fa-arrow-right"></i>';
+  }
+});
+</script>
+</body>
+</html>

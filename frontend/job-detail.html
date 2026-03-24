@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Detail | Recruitly Group</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .detail-page { padding-top: 72px; }
+    .detail-hero { background: linear-gradient(135deg, var(--primary) 0%, #1a3c8e 100%); padding: 60px 0 40px; color: var(--white); }
+    .detail-hero-inner { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; flex-wrap: wrap; }
+    .detail-job-icon { width: 64px; height: 64px; border-radius: 14px; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.2); }
+    .detail-job-title { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 700; margin-bottom: 12px; }
+    .detail-job-meta { display: flex; gap: 20px; flex-wrap: wrap; opacity: 0.85; font-size: 0.92rem; }
+    .detail-job-meta span { display: flex; align-items: center; gap: 6px; }
+    .detail-body { padding: 60px 0; }
+    .detail-layout { display: grid; grid-template-columns: 1fr 360px; gap: 32px; align-items: start; }
+    .detail-section { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px; margin-bottom: 24px; }
+    .detail-section h3 { font-size: 1.1rem; font-weight: 700; color: var(--dark); margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid var(--primary); display: inline-block; }
+    .detail-section p, .detail-section li { color: var(--text-light); line-height: 1.8; font-size: 0.95rem; margin-bottom: 8px; }
+    .detail-section ul { padding-left: 20px; }
+    .apply-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; position: sticky; top: 90px; }
+    .apply-card h3 { font-size: 1.1rem; font-weight: 700; color: var(--dark); margin-bottom: 20px; }
+    .apply-info { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+    .apply-info-row { display: flex; justify-content: space-between; font-size: 0.88rem; }
+    .apply-info-row span:first-child { color: var(--text-light); }
+    .apply-info-row span:last-child { font-weight: 600; color: var(--dark); }
+    .apply-form { display: flex; flex-direction: column; gap: 16px; }
+    .apply-form .form-group label { font-size: 0.82rem; }
+    .apply-form .form-group input, .apply-form .form-group textarea { font-size: 0.88rem; padding: 10px 14px; }
+    @media (max-width: 900px) { .detail-layout { grid-template-columns: 1fr; } .apply-card { position: static; } }
+  </style>
+</head>
+<body>
+<div class="detail-page">
+
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="logo">
+        <span class="logo-icon"><i class="fas fa-briefcase"></i></span>
+        <div class="logo-text">
+          <span class="logo-main">Recruitly</span>
+          <span class="logo-sub">GROUP</span>
+        </div>
+      </a>
+      <div class="nav-actions" style="margin-left:auto;gap:12px;">
+        <a href="jobs.html" class="btn btn-ghost"><i class="fas fa-arrow-left"></i> All Jobs</a>
+        <a href="login.html" class="btn btn-primary">Login to Apply</a>
+      </div>
+    </div>
+  </nav>
+
+  <div id="jobContent">
+    <div style="text-align:center;padding:120px 0;color:var(--text-light);">
+      <i class="fas fa-spinner fa-spin" style="font-size:2rem;display:block;margin-bottom:12px;"></i>
+      Loading job details...
+    </div>
+  </div>
+
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const API = '/api';
+const params = new URLSearchParams(window.location.search);
+const slug = params.get('slug');
+const token = localStorage.getItem('rg_token');
+const user = JSON.parse(localStorage.getItem('rg_user') || '{}');
+
+if (!slug) window.location.href = 'jobs.html';
+
+async function loadJob() {
+  try {
+    const res = await fetch(`${API}/jobs/${slug}`);
+    const data = await res.json();
+    if (!data.success) { window.location.href = 'jobs.html'; return; }
+    renderJob(data.data);
+  } catch {
+    document.getElementById('jobContent').innerHTML = '<div style="text-align:center;padding:80px;color:var(--text-light);">Failed to load job. <a href="jobs.html">Go back</a></div>';
+  }
+}
+
+function renderJob(job) {
+  const deadline = job.deadline ? new Date(job.deadline).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : 'Open until filled';
+  const salary = job.salary_min
+    ? `${job.salary_currency || 'NPR'} ${Number(job.salary_min).toLocaleString()}${job.salary_max ? ' – ' + Number(job.salary_max).toLocaleString() : '+'}`
+    : 'Negotiable';
+  const icons = { 'Engineering': 'fas fa-cogs', 'Healthcare': 'fas fa-heartbeat', 'Hospitality': 'fas fa-concierge-bell', 'Construction': 'fas fa-hard-hat', 'IT & Technology': 'fas fa-laptop-code', 'Finance': 'fas fa-chart-line', 'Security': 'fas fa-shield-alt' };
+  const icon = icons[job.category_name] || 'fas fa-briefcase';
+
+  document.title = `${job.title} | Recruitly Group`;
+
+  document.getElementById('jobContent').innerHTML = `
+    <section class="detail-hero">
+      <div class="container">
+        <div style="margin-bottom:16px;"><a href="jobs.html" style="color:rgba(255,255,255,0.7);font-size:0.88rem;"><i class="fas fa-arrow-left"></i> Back to Jobs</a></div>
+        <div class="detail-hero-inner">
+          <div style="display:flex;gap:20px;align-items:flex-start;">
+            <div class="detail-job-icon"><i class="${icon}"></i></div>
+            <div>
+              ${job.is_featured ? '<span class="badge badge-featured" style="margin-bottom:8px;display:inline-block;">⭐ Featured</span>' : ''}
+              <h1 class="detail-job-title">${job.title}</h1>
+              <div class="detail-job-meta">
+                <span><i class="fas fa-map-marker-alt"></i> ${job.location || ''} ${job.country ? ', ' + job.country : ''}</span>
+                <span><i class="fas fa-briefcase"></i> ${job.job_type || 'Full Time'}</span>
+                <span><i class="fas fa-users"></i> ${job.vacancies || 1} Opening${job.vacancies > 1 ? 's' : ''}</span>
+                <span><i class="fas fa-eye"></i> ${job.views || 0} Views</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="detail-body">
+      <div class="container">
+        <div class="detail-layout">
+          <div>
+            <div class="detail-section">
+              <h3>Job Description</h3>
+              <div style="white-space:pre-line;">${job.description}</div>
+            </div>
+            ${job.requirements ? `
+            <div class="detail-section">
+              <h3>Requirements</h3>
+              <div style="white-space:pre-line;">${job.requirements}</div>
+            </div>` : ''}
+            ${job.benefits ? `
+            <div class="detail-section">
+              <h3>Benefits & Perks</h3>
+              <div style="white-space:pre-line;">${job.benefits}</div>
+            </div>` : ''}
+          </div>
+
+          <div>
+            <div class="apply-card">
+              <h3>Job Overview</h3>
+              <div class="apply-info">
+                <div class="apply-info-row"><span>Salary</span><span>${salary}</span></div>
+                <div class="apply-info-row"><span>Location</span><span>${job.location || job.country || '—'}</span></div>
+                <div class="apply-info-row"><span>Job Type</span><span style="text-transform:capitalize;">${job.job_type || 'Full Time'}</span></div>
+                <div class="apply-info-row"><span>Vacancies</span><span>${job.vacancies || 1}</span></div>
+                ${job.category_name ? `<div class="apply-info-row"><span>Category</span><span>${job.category_name}</span></div>` : ''}
+                <div class="apply-info-row"><span>Deadline</span><span style="color:#d97706;">${deadline}</span></div>
+              </div>
+
+              <div id="applySection">
+                ${token ? `
+                  <h3 style="margin-bottom:16px;">Apply Now</h3>
+                  <div id="applyAlert" class="alert" style="display:none;margin-bottom:16px;"></div>
+                  <form class="apply-form" id="applyForm">
+                    <div class="form-group">
+                      <label>Full Name *</label>
+                      <input type="text" name="applicant_name" required value="${user.full_name || ''}" />
+                    </div>
+                    <div class="form-group">
+                      <label>Email *</label>
+                      <input type="email" name="applicant_email" required value="${user.email || ''}" />
+                    </div>
+                    <div class="form-group">
+                      <label>Phone *</label>
+                      <input type="tel" name="applicant_phone" required placeholder="+977-XXXXXXXXXX" />
+                    </div>
+                    <div class="form-group">
+                      <label>Cover Letter</label>
+                      <textarea name="cover_letter" rows="4" placeholder="Tell us why you're a great fit for this role..."></textarea>
+                    </div>
+                    <div class="form-group">
+                      <label>Upload CV (PDF/DOC)</label>
+                      <input type="file" name="cv_file" accept=".pdf,.doc,.docx" />
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full" id="applyBtn">
+                      Submit Application <i class="fas fa-paper-plane"></i>
+                    </button>
+                  </form>
+                ` : `
+                  <p style="color:var(--text-light);font-size:0.9rem;margin-bottom:16px;">Please log in or register to apply for this job.</p>
+                  <a href="login.html" class="btn btn-primary btn-full" style="margin-bottom:10px;">Login to Apply</a>
+                  <a href="register.html" class="btn btn-outline btn-full">Register Free</a>
+                `}
+              </div>
+            </div>
+
+            <div style="background:rgba(26,60,110,0.04);border:1px solid var(--border);border-radius:12px;padding:20px;margin-top:20px;text-align:center;">
+              <i class="fas fa-shield-alt" style="color:var(--primary);font-size:1.5rem;margin-bottom:10px;display:block;"></i>
+              <p style="font-size:0.85rem;color:var(--text-light);margin:0;">This is a verified job listing. Recruitly Group never charges candidates for job placements.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  `;
+
+  // Apply form handler
+  const applyForm = document.getElementById('applyForm');
+  if (applyForm) {
+    applyForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('applyBtn');
+      const alertEl = document.getElementById('applyAlert');
+      const formData = new FormData(applyForm);
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+
+      try {
+        const res = await fetch(`${API}/jobs/${job.id}/apply`, {
+          method: 'POST',
+          headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+          body: formData,
+        });
+        const data = await res.json();
+        alertEl.style.display = 'block';
+        if (data.success) {
+          alertEl.className = 'alert alert-success';
+          alertEl.textContent = data.message;
+          applyForm.reset();
+          btn.innerHTML = '✓ Application Submitted';
+        } else {
+          alertEl.className = 'alert alert-error';
+          alertEl.textContent = data.message || 'Failed to submit.';
+          btn.disabled = false;
+          btn.innerHTML = 'Submit Application <i class="fas fa-paper-plane"></i>';
+        }
+      } catch {
+        alertEl.style.display = 'block';
+        alertEl.className = 'alert alert-error';
+        alertEl.textContent = 'Network error. Please try again.';
+        btn.disabled = false;
+        btn.innerHTML = 'Submit Application <i class="fas fa-paper-plane"></i>';
+      }
+    });
+  }
+}
+
+loadJob();
+</script>
+</body>
+</html>
